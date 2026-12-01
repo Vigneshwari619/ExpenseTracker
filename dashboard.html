@@ -1,0 +1,66 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Tracker | Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="report.js" defer></script>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <h2 class="headd">Expense Tracker</h2>
+        <div class="nav-links">
+            <a href="main.html">Home</a>
+            <a class="active" href="dashboard.html">Dashboard</a>
+            <a href="monthly.html">Monthly Report</a>
+        </div>
+    </nav>
+
+    <main class="container">
+
+        <h1>Dashboard</h1>
+        <p class="subtitle">Your grocery expense overview</p>
+
+        <div class="dashboard-cards">
+
+            <div class="dash-card">
+                <p>Total Expenses</p>
+                <h2 id="totalExpenses">₹0</h2>
+            </div>
+
+            <div class="dash-card">
+                <p>Total Purchases</p>
+                <h2 id="totalPurchases">0</h2>
+            </div>
+
+            <div class="dash-card">
+                <p>Items Purchased</p>
+                <h2 id="totalItems">0</h2>
+            </div>
+
+            <div class="dash-card">
+                <p>Highest Expense</p>
+                <h2 id="highestExpense">₹0</h2>
+                <span id="highestItem">No purchases yet</span>
+            </div>
+
+        </div>
+
+        <div class="section-card">
+            <h2>Categories</h2>
+            <div id="categoryChart"></div>
+        </div>
+
+        <div class="section-card">
+            <h2>Purchase History</h2>
+            <div id="recentPurchases"></div>
+        </div>
+
+    </main>
+
+</body>
+</html>
