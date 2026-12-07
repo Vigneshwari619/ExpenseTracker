@@ -14,82 +14,77 @@
     <nav class="navbar">
         <h2 class="headd">Expense Tracker</h2>
         <div class="nav-links">
-            <a class="active" href="main.html" >Home</a>
-            <a href="dashboard.html" >Dashboard</a>
-            <a href="monthly.html" >Monthly Report</a>
+            <a class="active" href="main.html">Home</a>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="monthly.html">Monthly Report</a>
         </div>
     </nav>
 </div>
+
 <div class="price-update-area">
     <button id="updatePriceBtn" onclick="togglePriceEditor()">
         Update List
     </button>
+
     <div id="priceEditor" style="display: none;">
-        <p>Add new details of the items.</p>
         <div id="priceItems"></div>
-        <button onclick="saveUpdatedPrices()">
-            Save Prices
-        </button>
+        <button onclick="saveUpdatedPrices()">Save Prices</button>
     </div>
 </div>
 
-    <main class="container">
-        <p id="result"></p>
-
-        <h2>Search Items</h2>
-        <div class="search-container">
-            <div class="search-box">
-                <input type="text" id="searchInput"
-                       placeholder="Search items..."
-                       autocomplete="off">
-                <button id="clearSearch">✕</button>
-            </div>
-
-            <div id="searchResults" class="search-results"></div>
-        </div>
-
-<div id="manualAddSection" style="display: none;">
-    <h2>ADD ITEMS</h2>
-
-    <div class="add-container">
-        <input
-            type="text"
-            id="groceryInput"
-            placeholder="Enter grocery item..."
-        >
-
-        <input
-            type="number"
-            id="groceryPrice"
-            placeholder="Price here..."
-        >
-
-        <div class="category-row">
-            <select id="groceryCategory" class="sty">
-                <option value="vegetables"  >Select Category</option>
-            </select>
-
-            <button type="button" onclick="addCategory()">+ Add Category</button>
-        </div>
-
-        <button onclick="addItem()">ADD</button>
-    </div>
-</div>
-
+<main class="container">
     <p id="result"></p>
 
-</div>
+    <h2>Search Items</h2>
 
-
-        <h2>My Grocery List</h2>
-        <div id="groceryList"></div>
-        <div class="total-box">
-            <h3>Total Amount: <span id="cartTotal">₹0</span></h3>
-            <button id="checkoutBtn" onclick="confirmPurchase()">
-                Confirm Purchase
-            </button>
+    <div class="search-container">
+        <div class="search-box">
+            <input type="text" id="searchInput"
+                   placeholder="Search items..."
+                   autocomplete="off">
+            <button id="clearSearch">✕</button>
         </div>
-        <button onclick="resetTestingData()">Reset</button>
-    </main>
+
+        <div id="searchResults" class="search-results"></div>
+    </div>
+
+    <div id="manualAddSection" style="display: none;">
+        <h2>ADD ITEMS</h2>
+
+        <div class="add-container">
+            <input type="text" id="groceryInput"
+                   placeholder="Enter grocery item...">
+
+            <input type="number" id="groceryPrice"
+                   placeholder="Price here..." min="0.01" step="0.01">
+
+            <div class="category-row">
+                <select id="groceryCategory" class="sty">
+                    <option value="">Select Category</option>
+                </select>
+
+                <button type="button" onclick="addCategory()">
+                    + Add Category
+                </button>
+            </div>
+
+            <button onclick="addItem()">ADD</button>
+        </div>
+    </div>
+
+    <h2>My Grocery List</h2>
+
+    <div id="groceryList"></div>
+
+    <div class="total-box">
+        <h3>Total Amount: <span id="cartTotal">₹0</span></h3>
+
+        <button id="checkoutBtn" onclick="confirmPurchase()">
+            Confirm Purchase
+        </button>
+    </div>
+
+</main>
+
 </body>
 </html>

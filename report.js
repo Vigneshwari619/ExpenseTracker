@@ -52,7 +52,7 @@ function formatDate(date) {
     ).toLocaleDateString("en-IN");
 }
 
-// Display category chart
+// Display expandable category chart
 function displayCategoryChart(elementId, records) {
     let chart = document.getElementById(elementId);
 
@@ -66,13 +66,22 @@ function displayCategoryChart(elementId, records) {
         purchase.items.forEach(item => {
             let category = item.category || "Other Groceries";
 
-            categories[category] =
-                (categories[category] || 0) + item.total;
+            if (!categories[category]) {
+                categories[category] = { total: 0, items: [] };
+            }
+
+            categories[category].total += Number(item.total) || 0;
+
+            categories[category].items.push({
+                name: item.name,
+                quantity: item.quantity,
+                total: Number(item.total) || 0
+            });
         });
     });
 
     let total = Object.values(categories).reduce(
-        (sum, amount) => sum + amount,
+        (sum, category) => sum + category.total,
         0
     );
 
@@ -81,23 +90,35 @@ function displayCategoryChart(elementId, records) {
         return;
     }
 
-    Object.entries(categories).forEach(([category, amount]) => {
-        let percentage = (amount / total) * 100;
+    Object.entries(categories).forEach(([category, data]) => {
+        let percentage = (data.total / total) * 100;
 
         let row = document.createElement("div");
         row.className = "chart-row";
 
-        let label = document.createElement("div");
+        let toggle = document.createElement("button");
+        toggle.type = "button";
+        toggle.className = "category-toggle";
+        toggle.setAttribute("aria-expanded", "false");
+
+        let label = document.createElement("span");
         label.className = "chart-label";
 
         let name = document.createElement("span");
         name.textContent = category;
 
         let value = document.createElement("strong");
-        value.textContent = formatMoney(amount);
+        value.textContent = formatMoney(data.total);
 
         label.appendChild(name);
         label.appendChild(value);
+
+        let arrow = document.createElement("span");
+        arrow.className = "category-arrow";
+        arrow.textContent = "▾";
+
+        toggle.appendChild(label);
+        toggle.appendChild(arrow);
 
         let track = document.createElement("div");
         track.className = "chart-track";
@@ -107,9 +128,37 @@ function displayCategoryChart(elementId, records) {
         fill.style.width = percentage + "%";
 
         track.appendChild(fill);
-        row.appendChild(label);
-        row.appendChild(track);
 
+        let details = document.createElement("div");
+        details.className = "category-details";
+        details.hidden = true;
+
+        data.items.forEach(item => {
+            let itemRow = document.createElement("div");
+            itemRow.className = "category-detail-item";
+
+            let itemName = document.createElement("span");
+            itemName.textContent = item.name +
+                (item.quantity ? " × " + item.quantity : "");
+
+            let itemAmount = document.createElement("strong");
+            itemAmount.textContent = formatMoney(item.total);
+
+            itemRow.appendChild(itemName);
+            itemRow.appendChild(itemAmount);
+            details.appendChild(itemRow);
+        });
+
+        toggle.addEventListener("click", function () {
+            let isOpen = !details.hidden;
+            details.hidden = isOpen;
+            toggle.setAttribute("aria-expanded", String(!isOpen));
+            arrow.textContent = isOpen ? "▾" : "▴";
+        });
+
+        row.appendChild(toggle);
+        row.appendChild(track);
+        row.appendChild(details);
         chart.appendChild(row);
     });
 }
@@ -166,16 +215,35 @@ function displayDashboard() {
 
     recent.innerHTML = "";
 
-    let sortedPurchases = [...purchaseHistory].sort(
-        (a, b) => b.id - a.id
-    );
+    let now = new Date();
+    let currentMonth =
+        now.getFullYear() + "-" +
+        String(now.getMonth() + 1).padStart(2, "0");
 
-    if (sortedPurchases.length === 0) {
-        recent.textContent = "No purchases recorded yet.";
+    let monthlyPurchases = purchaseHistory
+        .filter(purchase => purchase.date.startsWith(currentMonth))
+        .sort((a, b) => {
+            if (a.date !== b.date) return b.date.localeCompare(a.date);
+            return b.id - a.id;
+        });
+
+    if (monthlyPurchases.length === 0) {
+        recent.textContent = "No purchases recorded for this month.";
         return;
     }
 
-    sortedPurchases.slice(0, 5).forEach(purchase => {
+    let currentDate = "";
+
+    monthlyPurchases.forEach(purchase => {
+        if (purchase.date !== currentDate) {
+            currentDate = purchase.date;
+
+            let dateHeading = document.createElement("h3");
+            dateHeading.className = "history-date-heading";
+            dateHeading.textContent = formatDate(purchase.date);
+            recent.appendChild(dateHeading);
+        }
+
         let row = document.createElement("div");
         row.className = "history-item";
 
@@ -185,11 +253,7 @@ function displayDashboard() {
         heading.textContent =
             purchase.items.map(item => item.name).join(", ");
 
-        let date = document.createElement("p");
-        date.textContent = formatDate(purchase.date);
-
         details.appendChild(heading);
-        details.appendChild(date);
 
         let amount = document.createElement("strong");
         amount.textContent = formatMoney(purchase.total);
@@ -217,6 +281,38 @@ function displayMonthlyReport() {
         (sum, purchase) => sum + purchase.total,
         0
     );
+
+// Calculate least spent day
+let dailySpending = {};
+
+monthlyPurchases.forEach(purchase => {
+    let date = purchase.date;
+    let amount = Number(purchase.total) || 0;
+
+    dailySpending[date] = (dailySpending[date] || 0) + amount;
+});
+
+let leastSpentDate = "--";
+let leastSpentAmount = 0;
+
+let dailyEntries = Object.entries(dailySpending);
+
+if (dailyEntries.length > 0) {
+    dailyEntries.sort((a, b) => {
+        return a[1] - b[1] || a[0].localeCompare(b[0]);
+    });
+
+    leastSpentDate = formatDate(dailyEntries[0][0]);
+    leastSpentAmount = dailyEntries[0][1];
+}
+
+document.getElementById("leastSpentDay").textContent =
+    leastSpentDate;
+
+document.getElementById("leastSpentAmount").textContent =
+    dailyEntries.length > 0
+        ? "Spent " + formatMoney(leastSpentAmount)
+        : "No purchases yet";
 
     let date = new Date(selectedMonth + "-01");
 
